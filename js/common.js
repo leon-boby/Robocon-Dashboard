@@ -283,6 +283,28 @@ function wireTaskEvents() {
   window.addEventListener("resize", placePop);
 }
 
+// ---------- notice when the live data could not load ----------
+// Some browsers (Incognito/private windows, in-app browsers like WhatsApp's, many phones)
+// block what the live data needs. Tell the person instead of quietly showing old data.
+function showBrowserNotice() {
+  var wrap = document.querySelector(".wrap");
+  if (!wrap || document.getElementById("liveNotice")) return;
+  var box = document.createElement("div");
+  box.className = "notice";
+  box.id = "liveNotice";
+  box.setAttribute("role", "alert");
+  box.innerHTML =
+    '<div class="notice-text"><b>The latest data could not load in this browser.</b> ' +
+    'You are seeing an older saved copy, so some statuses may be out of date.<br>' +
+    '<span class="muted">This happens in Incognito/private windows, in-app browsers (like the one inside WhatsApp) and on some phones. ' +
+    'For the latest data, open this page in Google Chrome on a laptop, in a normal window.</span></div>' +
+    '<div class="notice-btns"><button class="btn hot" id="noticeRetry">Try again</button>' +
+    '<button class="btn" id="noticeClose" aria-label="Hide this message">Hide</button></div>';
+  wrap.insertBefore(box, wrap.firstChild);
+  document.getElementById("noticeRetry").addEventListener("click", function () { location.reload(); });
+  document.getElementById("noticeClose").addEventListener("click", function () { box.parentNode.removeChild(box); });
+}
+
 // ---------- starting a page ----------
 // Every page calls startPage(drawFunction) at the end of its own script.
 function startPage(draw) {
@@ -323,7 +345,15 @@ function startPage(draw) {
     clearTimeout(slowNote);
     prepareData();
     var stamp = document.getElementById("stamp");
-    if (stamp) stamp.textContent = niceDate(loadedAt) + ", " + loadedAt.toLocaleTimeString();
+    if (stamp) {
+      if (loadProblem) {
+        stamp.textContent = "saved copy (live data could not load)";
+        stamp.style.color = "var(--late)";
+      } else {
+        stamp.textContent = niceDate(loadedAt) + ", " + loadedAt.toLocaleTimeString();
+      }
+    }
+    if (loadProblem) showBrowserNotice();
     try { draw(); }
     catch (err) {
       if (window.console) console.error(err);

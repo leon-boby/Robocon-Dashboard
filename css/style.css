@@ -285,3 +285,10 @@ button.chip:hover { border-color: var(--coral); }
 .desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); font-size: 14px; max-width: 34ch; }
 .curtag { display: inline-block; font-size: 12px; font-weight: 700; color: #fff; background: linear-gradient(90deg, var(--coral), var(--gold)); padding: 3px 10px; border-radius: 999px; margin-left: 8px; vertical-align: 2px; }
 .milestone.current { border: 2px solid var(--coral); }
+
+/* notice shown when the live data could not load */
+.notice { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 8px; padding: 14px 18px;
+  border-radius: 14px; border: 1px solid rgba(225, 29, 72, .45); background: color-mix(in srgb, #e11d48 12%, var(--bg)); font-size: 15px; }
+.notice-text { flex: 1 1 420px; }
+.notice-text .muted { font-size: 14px; }
+.notice-btns { display: flex; gap: 8px; }
