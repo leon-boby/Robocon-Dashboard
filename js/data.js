@@ -6,7 +6,7 @@
 // Paste the Google Apps Script Web App URL here (it ends in /exec).
 // See scripts/Code.gs and the README for how to get it.
 // While it is empty, the dashboard uses the built-in data below.
-var API_URL = "";
+var API_URL = "https://script.google.com/macros/s/AKfycby2or3If6dIE_yX3Fwu_QCAhOBfBwjCNsuZGGYW1OLOFVAZ1Lhz_CpXpYBHb4hgjQNc/exec";
 
 var ALL_TEAMS = ["Design", "Electrical", "ML and CV", "Algos", "Spons"];
 
