@@ -21,7 +21,17 @@ function doGet(e) {
   } catch (error) {
     result = { success: false, error: String(error) };
   }
-  return ContentService.createTextOutput(JSON.stringify(result))
+  var json = JSON.stringify(result);
+
+  // The dashboard asks for ?callback=someName and loads the answer like a script file.
+  // This works even with college (IITGN) accounts, where a normal fetch gets blocked.
+  var callback = e && e.parameter ? e.parameter.callback : "";
+  if (callback && /^[A-Za-z_][A-Za-z0-9_]*$/.test(callback)) {
+    return ContentService.createTextOutput(callback + "(" + json + ");")
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  // Opening the link directly in a browser still shows the plain data.
+  return ContentService.createTextOutput(json)
     .setMimeType(ContentService.MimeType.JSON);
 }
 

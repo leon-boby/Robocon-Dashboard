@@ -30,11 +30,14 @@ If you see `"success":false`, the message after `"error"` says what is wrong
 and `Phase & Epic descriptions`).
 
 ## 4. Connect the dashboard
-Open `js/data.js` and paste the URL:
+Open `js/data.js` and paste the URL exactly as Google gives it. With a college account it looks like
+`https://script.google.com/a/macros/iitgn.ac.in/s/…/exec` — keep the `/a/macros/iitgn.ac.in` part.
 
 ```js
-var API_URL = "https://script.google.com/macros/s/..../exec";
+var API_URL = "https://script.google.com/a/macros/iitgn.ac.in/s/..../exec";
 ```
+
+Edit `js/data.js` in VS Code, not Notepad (Notepad can turn the quotes into curly quotes, which breaks the page).
 
 Commit the change to GitHub. From then on, every edit in the sheet shows on the dashboard
 the next time a page is opened or refreshed.

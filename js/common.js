@@ -315,11 +315,21 @@ function startPage(draw) {
   var refresh = document.getElementById("refreshBtn");
   if (refresh) refresh.addEventListener("click", function () { location.reload(); });
 
+  var slowNote = setTimeout(function () {                // Apps Script can take a few seconds to wake up
+    var msg = document.querySelector(".ld-msg");
+    if (msg) msg.textContent = "Fetching the latest data… this can take a few seconds.";
+  }, 4000);
   loadData().then(function () {
+    clearTimeout(slowNote);
     prepareData();
     var stamp = document.getElementById("stamp");
     if (stamp) stamp.textContent = niceDate(loadedAt) + ", " + loadedAt.toLocaleTimeString();
-    draw();
+    try { draw(); }
+    catch (err) {
+      if (window.console) console.error(err);
+      var main = document.querySelector("main");
+      if (main) main.innerHTML = '<div class="panel" style="padding:24px"><h3>Something went wrong while drawing this page.</h3><p class="muted">Press F12 and open the Console tab to see the error.</p></div>';
+    }
     if (window.loaderDone) loaderDone();
   });
 

@@ -6,7 +6,7 @@
 // Paste the Google Apps Script Web App URL here (it ends in /exec).
 // See scripts/Code.gs and the README for how to get it.
 // While it is empty, the dashboard uses the built-in data below.
-var API_URL = "https://script.google.com/macros/s/AKfycby2or3If6dIE_yX3Fwu_QCAhOBfBwjCNsuZGGYW1OLOFVAZ1Lhz_CpXpYBHb4hgjQNc/exec";
+var API_URL = "https://script.google.com/a/macros/iitgn.ac.in/s/AKfycbyNK6-il25hrPZruo8z-Sq2CN3zTCBRIy_XEb6vn8x8Gwqgp8qAokFunsE3EVHDMyAV/exec";
 
 var ALL_TEAMS = ["Design", "Electrical", "ML and CV", "Algos", "Spons"];
 
@@ -58,23 +58,42 @@ var loadProblem = false;     // true if links were set but could not be reached
 var loadedAt = new Date();
 
 // 3. LOADING THE LIVE DATA FROM THE APPS SCRIPT ----------------------------
+// The data is loaded like a script file (<script src="...?callback=...">), because a
+// normal fetch() is blocked when the script belongs to a college Google account.
+function useLiveData(result) {
+  if (!result || result.success === false) throw new Error(result ? result.error : "No data");
+  if (result.tasks && result.tasks.length) tasks = result.tasks;
+  if (result.members && result.members.length) members = result.members;
+  if (result.phases && result.phases.length) phases = result.phases;
+  if (result.epics && result.epics.length) epics = result.epics;
+  isLive = true;
+  loadedAt = new Date();
+}
+
 function loadData() {
   if (!API_URL) return Promise.resolve();
-  return fetch(API_URL)
-    .then(function (response) { return response.json(); })
-    .then(function (result) {
-      if (!result || result.success === false) throw new Error(result ? result.error : "No data");
-      if (result.tasks && result.tasks.length) tasks = result.tasks;
-      if (result.members && result.members.length) members = result.members;
-      if (result.phases && result.phases.length) phases = result.phases;
-      if (result.epics && result.epics.length) epics = result.epics;
-      isLive = true;
-      loadedAt = new Date();
-    })
-    .catch(function (err) {
-      loadProblem = true;              // keep showing the built-in data
-      if (window.console) console.warn("Could not load live data:", err);
-    });
+  return new Promise(function (resolve) {
+    var finished = false;
+    var tag = document.createElement("script");
+    function finish(problem) {
+      if (finished) return;
+      finished = true;
+      if (problem) {
+        loadProblem = true;                    // keep showing the built-in data
+        if (window.console) console.warn("Could not load live data:", problem);
+      }
+      window.roboconData = function () {};     // ignore a late answer
+      resolve();
+    }
+    window.roboconData = function (result) {   // the Apps Script calls this with the data
+      try { useLiveData(result); finish(null); }
+      catch (err) { finish(err.message); }
+    };
+    tag.onerror = function () { finish("The Apps Script link could not be reached. Check API_URL in js/data.js."); };
+    setTimeout(function () { finish("The live data took longer than 20 seconds."); }, 20000);
+    tag.src = API_URL + (API_URL.indexOf("?") >= 0 ? "&" : "?") + "callback=roboconData&t=" + Date.now();
+    document.head.appendChild(tag);
+  });
 }
 
 // 4. GETTING THE DATA READY ------------------------------------------------

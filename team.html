@@ -65,7 +65,12 @@ function loaderStartAgain() {                            // used when leaving fo
   el.classList.remove("hide");
 }
 loaderTimer = setInterval(loaderTick, 30);
-setTimeout(loaderDone, 6000);                            // never get stuck
+setTimeout(loaderDone, 25000);                           // never get stuck
+window.addEventListener("error", function () {          // a script failed: say so instead of an empty page
+  var msg = document.querySelector(".ld-msg");
+  if (msg) msg.innerHTML = "Something went wrong while starting the dashboard.<br>Press F12 and open the Console tab to see the error.";
+  clearInterval(loaderTimer);
+});
 window.addEventListener("pageshow", function (e) {       // coming back with the Back button
   if (e.persisted) { loaderLevel = 100; loaderShow(100); clearInterval(loaderTimer); document.getElementById("loader").classList.add("hide"); }
 });
