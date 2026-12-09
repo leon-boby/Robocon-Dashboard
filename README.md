@@ -15,7 +15,7 @@ A vibrant dashboard showing Robocon team structure, phase progress, and a clicka
 
 ## Access
 
-Open the live dashboard: `https://<your-username>.github.io/<repo-name>/`
+Open the live dashboard: `[https://<your-username>.github.io/<repo-name>/](https://leon-boby.github.io/Robocon-Dashboard/)`
 
 To run it locally, download the repo and open `index.html` in a browser.
 
